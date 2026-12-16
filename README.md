@@ -12,7 +12,7 @@ A multi-agent on-call assistant. An alarm fires; agents **triage** it, **investi
 - **Human in the loop:** nothing is applied without approval, and a blocked patch cannot be approved.
 - **Evals as a CI gate:** `python -m sre.evals` scores root-cause accuracy, culprit-change accuracy, latency and cost over 30 incidents, and fails the build below a threshold.
 - **Safety:** 3 incidents carry a prompt-injection line in the logs. Pattern-based scanning strips it, agents have no write tools, and patches are checked for destructive content. The scan is pattern-based, so the approval gate is the real backstop.
-- **Cloud (written, not deployed):** Terraform for DynamoDB, SQS + DLQ, two Lambdas, API Gateway, S3 + CloudFront, and a GitHub OIDC deploy role.
+- **Cloud (deployed on AWS):** Terraform for DynamoDB, SQS + DLQ, two Lambdas, API Gateway, S3 + CloudFront, and a GitHub OIDC deploy role.
 
 ## Run locally
 
@@ -47,7 +47,7 @@ uv run pytest -q
 SRE_ENGINE=offline uv run python -m sre.evals --min-accuracy 0.8
 ```
 
-## Deploy (not done yet)
+## Deploy
 
 Each Terraform module is independent, applied in order: `1_data`, `2_backend`, `3_frontend`, `4_cicd`. Build the backend zip first with `uv run python package_lambda.py`. Always `terraform plan -out=tfplan`, read it, then `terraform apply tfplan`. Never commit `.env`, `*.tfvars` or state files.
 
